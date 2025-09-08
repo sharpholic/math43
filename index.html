@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>햇반, 회장 고율리를 구출하라!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Nanum+Myeongjo:wght@400;700&display=swap');
+
+        :root {
+            --primary-bg: #1a222c;
+            --secondary-bg: rgba(10, 20, 30, 0.85);
+            --text-color: #e0e0e0;
+            --title-color: #58ccff; /* Bright Blue */
+            --border-color: #555;
+            --button-bg: #58ccff;
+            --button-text: #1a222c;
+            --incorrect-glow: #ff0000;
+            --font-story: 'Nanum Myeongjo', serif;
+            --font-ui: 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            font-family: var(--font-ui);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--secondary-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+            padding: 25px;
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        #game-title {
+            font-family: var(--font-story);
+            font-size: 2.2em;
+            color: var(--title-color);
+            margin: 0;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+        }
+
+        #lives-container {
+            font-size: 2em;
+            letter-spacing: 5px;
+            transition: transform 0.3s ease;
+        }
+        
+        #lives-container.shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        #content-area {
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        #story-text {
+            font-family: var(--font-story);
+            font-size: 1.2em;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
+            border-left: 4px solid var(--title-color);
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+
+        #question-wrapper {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        
+        #question-text {
+            white-space: pre-wrap;
+        }
+
+        #input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .input-group label {
+            flex-shrink: 0;
+            width: 120px;
+        }
+        
+        .answer-input {
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            font-size: 1em;
+            width: 100%;
+            transition: box-shadow 0.3s;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            box-shadow: 0 0 10px var(--title-color);
+        }
+
+        #navigation-area {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .interactive-link {
+            font-family: var(--font-story);
+            font-size: 1.3em;
+            color: var(--title-color);
+            cursor: pointer;
+            text-decoration: underline;
+            display: inline-block;
+            margin: 10px auto;
+            transition: transform 0.2s;
+        }
+        
+        .interactive-link:hover {
+            transform: scale(1.05);
+            text-shadow: 0 0 10px var(--title-color);
+        }
+        
+        .choice-btn {
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: bold;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        .choice-btn:hover {
+            background-color: var(--title-color);
+            color: var(--button-text);
+        }
+
+
+        #submit-btn {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #submit-btn:hover {
+            background-color: #8beaff;
+            box-shadow: 0 0 15px #58ccff;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--primary-bg);
+            padding: 40px;
+            border: 2px solid var(--title-color);
+            border-radius: 15px;
+            text-align: center;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 0 30px var(--title-color);
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .modal-content h2 {
+            font-family: var(--font-story);
+            font-size: 2.5em;
+            color: var(--title-color);
+        }
+        
+        .modal-content p {
+            font-size: 1.2em;
+        }
+        
+        .modal-content button {
+            margin-top: 20px;
+            padding: 10px 25px;
+            font-size: 1em;
+            cursor: pointer;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            border: none;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            #game-container { padding: 15px; }
+            #game-title { font-size: 1.8em; }
+            #lives-container { font-size: 1.5em; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <header>
+            <h1 id="game-title">햇반, 회장 고율리를 구출하라!</h1>
+            <div id="lives-container"></div>
+        </header>
+
+        <main id="content-area">
+            <div id="story-text"></div>
+            <div id="question-wrapper" style="display: none;">
+                <p id="question-text"></p>
+            </div>
+        </main>
+
+        <div id="input-area"></div>
+        <div id="navigation-area"></div>
+    </div>
+
+    <div id="game-over-modal" class="modal">
+        <div class="modal-content">
+            <h2>구출 실패...</h2>
+            <p>수학의 정령이 내준 어려운 문제에 그만...<br>회장 고율리와 마스코트 햇반이는 당분간 수학의 세계에서 돌아오지 못할지도 모릅니다. ㅠㅠ</p>
+            <button onclick="location.reload()">다시 도전하기</button>
+        </div>
+    </div>
+
+    <div id="game-clear-modal" class="modal">
+        <div class="modal-content">
+            <h2>🎉 구출 대성공! 🎉</h2>
+            <p>햇반의 뛰어난 수학 실력과 우정으로 회장 고율리와 마스코트 햇반이를 무사히 구출했습니다!<br>수학의 정령도 감동하여, 기념으로 '수학 숙제 하루 면제권'을 선물로 주었습니다!</p>
+            <button onclick="location.reload()">새로운 모험 시작</button>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestionIndex = 0;
+        let currentSceneIndex = 0;
+        let lives = 6;
+        const totalLives = 6;
+
+        const questions = [
+            {
+                story_scenes: [
+                    { story: "평화로운 점심시간, 갑자기 회장 고율리의 표정이 어두워졌다. \"햇반 여러분, 큰일 났어요! 어젯밤 꿈에 '수학의 정령'이 나타나, 우리 반의 소중한 마스코트 '햇반이'를 '소수의 차원'으로 납치해 버렸어요!\"", interactive_prompt: "[...헉, 우리의 햇반이가!]" },
+                    { story: "율리가 칠판에 이상한 문양을 그렸다. \"이 문양은 '소수의 차원'으로 들어가는 입구예요. 제가 회장으로서 책임지고 햇반이를 구해올 테니, 여러분은 걱정 말고 5교시 준비하고 있어요! 절대 따라오면 안 돼요!\" 율리는 비장하게 외치며 문양 속으로 사라졌다.", interactive_prompt: "[율리를 걱정하며 기다린다]" },
+                    { story: "하지만 5교시가 끝나도 율리는 돌아오지 않았다. 그때, 칠판의 문양이 희미하게 빛나며 목소리가 들려왔다. '너희 회장, 생각보다 수학을 못하는군. 내가 낸 첫 문제도 못 풀고 길을 잃고 말았다! 으하하!'", interactive_prompt: "[목소리의 정체를 묻는다]" },
+                    { story: "'나는 수학의 정령! 너희가 '햇반'이라며? 밥심으로 수학을 이길 수 있을 것 같으냐! 너희 회장과 마스코트를 구하고 싶다면, 너희가 직접 나를 상대해야 할 것이다!'", interactive_prompt: "[우리의 힘을 보여주자!]" },
+                    { story: "우리가 누구냐! 용인 죽전초 최강의 햇반! 한 친구가 대표로 나섰다. 칠판의 문양에 손을 대자, 교실이 순식간에 숫자로 가득한 이상한 공간으로 변했다. 눈앞에 첫 번째 시험지가 나타났다. '좋아, 첫 번째 시험이다. 이걸 풀어야 너희 회장이 어디 있는지 힌트라도 줄 테니!'", interactive_prompt: "[첫 번째 시험에 도전한다]" }
+                ],
+                type: 'mcq',
+                questionText: "1. 다음 분수를 소수로 나타낸 것으로 알맞은 것은 무엇인가요?\n\n¹/₁₀₀\n\n① 10   ② 1   ③ 0.1   ④ 0.01   ⑤ 1.1",
+                answer: "4"
+            },
+            {
+                story_scenes: [
+                    { story: "정답을 맞히자 수학의 정령이 투덜거렸다. '흥, 이건 좀 쉬웠나 보군. 너희 회장은 여기서부터 헷갈리기 시작했는데...' 그러자 교실 한쪽의 사물함이 덜컹거리며 저절로 열렸다.", interactive_prompt: "[사물함을 열어본다]" },
+                    { story: "사물함 안에는 낡은 수학 익힘책이 있었다. '분수와 소수는 원래 한 가족이란 말이다! 모습이 다르다고 헷갈리면 안 되지! 어디, 너희는 얼마나 잘 아는지 볼까?'", interactive_prompt: "[수학 익힘책을 펼친다]" }
+                ],
+                type: 'choice',
+                questionText: "2. 분수를 소수로 나타낸 것으로 알맞은 것에 ○표 하세요.\n\n⁸²/₁₀₀   ⇨   0.82  /  8.2",
+                options: ["0.82", "8.2"],
+                answer: "0.82"
+            },
+            {
+                story_scenes: [
+                    { story: "'음... 제법이군.' 정령의 목소리가 들려왔다. 익힘책의 페이지가 바람에 날리듯 저절로 넘어갔다. 더 복잡해 보이는 문제가 나타났다.", interactive_prompt: "[다음 페이지를 본다]" }
+                ],
+                type: 'choice',
+                questionText: "2. 분수를 소수로 나타낸 것으로 알맞은 것에 ○표 하세요.\n\n1 ⁴⁷/₁₀₀   ⇨   0.47  /  1.47",
+                options: ["0.47", "1.47"],
+                answer: "1.47"
+            },
+             {
+                story_scenes: [
+                    { story: "칠판에 갑자기 낙서가 나타나기 시작했다. '숫자도 이름이 중요하다는 사실, 알고 있나? 자기 이름을 제대로 못 불러주면 숫자들도 화를 낸다고! 한번 제대로 연결해 봐!'", interactive_prompt: "[칠판의 낙서를 읽어본다]" }
+                ],
+                type: 'connection',
+                questionText: "3. 관계있는 것끼리 이어 보세요.\n(왼쪽의 소수에 맞는 올바른 읽기를 오른쪽 칸에 입력하세요.)",
+                labels: ["0.75", "0.16", "0.34"],
+                answer: ["영 점 칠오", "영 점 일육", "영 점 삼사"]
+            },
+            {
+                story_scenes: [
+                    { story: "문제를 맞히자, 율리의 자리 서랍이 '달칵' 소리를 내며 열렸다. 안에는 고율리 회장이 아끼는 모눈종이와 색연필이 들어 있었다. 모눈종이 위에 무언가 그려져 있었다.", interactive_prompt: "[율리의 모눈종이를 꺼낸다]" }
+                ],
+                type: 'fill-in-the-blank',
+                questionText: "5. 어떤 소수를 전체 크기가 1인 모눈종이에 나타내었습니다. 어떤 소수일까요?\n(힌트: 전체 100칸 모눈종이 2개 전체 + 세 번째 모눈종이 55칸이 채워진 상황)\n\n어떤 소수는 무엇일까요?",
+                answer: "2.55"
+            },
+            {
+                story_scenes: [
+                    { story: "모눈종이를 뒤집어 보니 율리의 글씨가 있었다. '얘들아, 혹시 내가 못 돌아오면... 수학의 정령은 숫자의 자릿값에 대한 문제를 좋아해! 이걸 보고 힘내!'", interactive_prompt: "[회장님의 쪽지를 읽는다]" }
+                ],
+                type: 'mcq',
+                questionText: "7. 소수 3.92에 대한 내용으로 틀린 것을 찾아보세요.\n\n① 삼 점 구이라고 읽습니다.\n② 3은 일의 자리 숫자입니다.\n③ 2는 소수 둘째 자리 숫자입니다.\n④ 9는 0.9를 나타냅니다.\n⑤ 2는 0.2를 나타냅니다.",
+                answer: "5"
+            },
+            {
+                story_scenes: [
+                    { story: "창문 밖으로 갑자기 주판알들이 비처럼 쏟아졌다! (물론, 교실은 4층이라 안전했다) 주판알들이 저절로 모여 숫자를 만들었다. '흩어진 조각들을 모아 하나의 의미를 완성하라, 햇반들아!'", interactive_prompt: "[주판알들을 모아본다]" }
+                ],
+                type: 'fill-in-the-blank',
+                questionText: "8. □ 안에 알맞은 소수를 써넣으세요.\n\n1이 5개, 0.1이 2개, 0.01이 8개인 수",
+                answer: "5.28"
+            },
+            {
+                story_scenes: [
+                    { story: "주판알들이 다시 '촤르륵' 소리를 내며 흩어졌다가 모였다. 이번엔 분수 모양이 섞여 있었다. '헷갈리지? 헷갈릴걸? 으하하!' 정령이 비웃었다.", interactive_prompt: "[까짓것, 풀어주마!]" }
+                ],
+                type: 'fill-in-the-blank',
+                questionText: "8. □ 안에 알맞은 소수를 써넣으세요.\n\n1이 7개, ¹/₁₀이 5개, ¹/₁₀₀이 4개인 수",
+                answer: "7.54"
+            },
+            {
+                story_scenes: [
+                    { story: "갑자기 교실의 모든 불이 꺼지고, 율리의 30cm 자에만 빛이 비춰졌다. '단위를 바꾸는 건 마술과도 같지. 센티미터를 미터로 바꾸는 마술을 보여봐라!'", interactive_prompt: "[율리의 자를 집어 든다]" }
+                ],
+                type: 'fill-in-the-blank',
+                questionText: "9. □ 안에 알맞은 소수를 써넣으세요.\n\n69 cm = □ m",
+                answer: "0.69"
+            },
+            {
+                story_scenes: [
+                    { story: "첫 번째 구역의 문제를 모두 풀자, 칠판의 문양이 더 크게 빛나며 우리를 빨아들였다! '잘했다, 햇반! 이제 진짜 '소수의 차원'으로 초대하지! 너희 회장은 이 다음 단계에서 길을 잃었단다!'", interactive_prompt: "[소수의 차원으로 들어간다!]" },
+                    { story: "눈을 떠보니, 주변은 온통 소수점과 숫자들이 떠다니는 이상한 공간이었다. 저 멀리 고율리 회장과 마스코트 햇반이의 희미한 뒷모습이 보였다! 하지만 더 어려운 문제들이 길을 막고 있었다.", interactive_prompt: "[회장님과 햇반이를 향해 달려간다]" },
+                    { story: "'천 분의 일의 세계에 온 것을 환영한다! 아까보다 훨씬 더 작고 복잡한 세계지! 여기서부터는 정신 똑바로 차려야 할걸?'", interactive_prompt: "[더 어려운 문제에 도전!]" }
+                ],
+                type: 'fill-in-the-blank',
+                questionText: "1. □ 안에 알맞은 수를 써넣으세요.\n\n¹/₁₀₀₀은 소수로 □입니다.",
+                answer: "0.001"
+            },
+            {
+                story_scenes: [
+                    { story: "바닥에 있던 잉크병이 저절로 날아올라 모눈종이에 그림을 그렸다. '이 그림이 의미하는 숫자를 맞춰봐라! 힌트? 그건 너희 밥그릇에 있는 밥알 숫자보다 많을걸?'", interactive_prompt: "[잉크 그림을 자세히 본다]" }
+                ],
+                type: 'fill-in-the-blank',
+                questionText: "2. 전체 크기가 1인 모눈종이에 색칠된 부분의 크기를 소수로 나타내어 보세요.\n(힌트: 1000칸 중 475칸이 색칠됨)",
+                answer: "0.475"
+            },
+            {
+                story_scenes: [
+                    { story: "허공에 글씨가 나타났다. '분수의 또 다른 얼굴을 찾아봐! 이번엔 좀 더 찾기 힘들걸?'", interactive_prompt: "[허공의 글씨를 읽는다]" }
+                ],
+                type: 'fill-in-the-blank',
+                questionText: "3. 분수를 소수로 나타내어 보세요.\n\n⁵/₁₀₀₀",
+                answer: "0.005"
+            },
+            {
+                story_scenes: [
+                    { story: "'이런, 이것도 맞히다니... 햇반은 밥만 잘 먹는 게 아니었나?' 수학의 정령이 당황하기 시작했다. '그럼 이건 어떠냐!' 더 큰 숫자가 나타났다.", interactive_prompt: "[다음 숫자를 노려본다]" }
+                ],
+                type: 'fill-in-the-blank',
+                questionText: "3. 분수를 소수로 나타내어 보세요.\n\n⁷⁵⁸/₁₀₀₀",
+                answer: "0.758"
+            },
+            {
+                story_scenes: [
+                    { story: "옆에 있던 거울에 갑자기 고율리 회장의 얼굴이 나타났다! '얘들아! 속임수를 조심해! 이 정령은 꼭 하나씩 함정을 파 놓는단다!' 율리는 다급하게 외치고는 사라졌다. '칫, 쓸데없는 소리를... 자, 이 중에 가짜 설명이 하나 있다! 찾아봐라!'", interactive_prompt: "[거울을 통해 진실을 본다]" }
+                ],
+                type: 'mcq-char',
+                questionText: "5. 5.246에 대해 잘못 설명한 것을 찾아 기호를 써 보세요.\n\n㉠ 오 점 이사육이라고 읽습니다.\n㉡ 소수 첫째 자리 숫자는 2입니다.\n㉢ 숫자 4가 나타내는 수는 0.04입니다.\n㉣ 숫자 6이 나타내는 수는 0.6입니다.",
+                answer: "ㄹ"
+            },
+            {
+                story_scenes: [
+                    { story: "거울 속에서 여러 개의 소수가 떠올라 빙글빙글 돌기 시작했다. '같은 숫자라도 자리에 따라 가치가 다른 법! 3이 0.03의 힘을 갖는 숫자를 모두 찾아내라!'", interactive_prompt: "[빙글빙글 도는 숫자들을 살핀다]" }
+                ],
+                type: 'multi-select',
+                questionText: "6. 다음 중 3이 나타내는 수가 0.03인 소수를 모두 찾아보세요.\n\n① 0.385\n② 0.137\n③ 3.72\n④ 5.036\n⑤ 30.59",
+                answer: ["2", "4"]
+            },
+            {
+                story_scenes: [
+                    { story: "'아니, 이걸 어떻게 다 맞히는 거지? 너희... 혹시 어제 저녁에도 햇반 먹었느냐?' 정령이 묻자, 작은 보석함이 나타났다. '이 보석들을 조합해서 완벽한 소수를 만들어봐라!'", interactive_prompt: "[보석들을 조합한다]" }
+                ],
+                type: 'fill-in-the-blank',
+                questionText: "7. □ 안에 알맞은 소수를 써넣으세요.\n\n0.1이 9개, 0.01이 3개, 0.001이 1개인 수는 □ 입니다.",
+                answer: "0.931"
+            },
+            {
+                story_scenes: [
+                    { story: "어디선가 우리 반 친구들의 목소리가 들려왔다. '누가 소수를 저렇게 읽어! '오 점 사백삼십일'이 뭐야~ 완전 옛날 사람이네!' '맞아, 맞아! 저렇게 읽으면 안 된다고 율리 회장이 그랬어!' 목소리들은 정령을 비웃는 듯했다.", interactive_prompt: "[정령의 실수를 지적한다]" }
+                ],
+                type: 'ox',
+                questionText: "8. 소수를 바르게 읽지 않은 친구를 찾아 X표 하세요.\n(친구 1: '일 점 삼오구') (친구 2: '일 점 칠영사') (친구 3: '오 점 사백삼십일')",
+                labels: ["친구1", "친구2", "친구3"],
+                answer: ["", "", "x"]
+            },
+            {
+                story_scenes: [
+                    { story: "'시끄럽다! 내가 어떻게 읽든 무슨 상관이냐! 문제를 맞히는 게 중요하지!' 정령이 화를 내자 주변이 흔들리며 두 개의 문이 나타났다. 하나는 '큰 길', 다른 하나는 '작은 길'이라고 쓰여 있었다.", interactive_prompt: "[두 개의 문을 본다]" },
+                    { story: "'이제 거의 다 왔다! 고율리 회장과 햇반이는 바로 이 문 뒤에 있다! 하지만 진짜 문은 단 하나! 수의 크기를 비교할 줄 아는 자만이 올바른 길을 택할 수 있다. 이것이 마지막 시험이다!'", interactive_prompt: "[마지막 시험에 임한다]" },
+                    { story: "'하지만 조심하라고! 급식 줄 설 때처럼, 앞뒤를 잘 살펴봐야 할 것이다...!'", interactive_prompt: "[수의 크기를 비교하기 시작한다]" }
+                ],
+                type: 'comparison',
+                questionText: "1. 두 소수의 크기를 비교하여 ○ 안에 ＞, ＝, ＜를 알맞게 써넣으세요.\n\n0.37 ○ 0.33",
+                answer: ">"
+            },
+            {
+                story_scenes: [
+                    { story: "허공에 메시지가 떠올랐다. '쌍둥이라고 다 똑같은 쌍둥이가 아니지! 모습은 같아도 가치가 같은 녀석을 찾아봐라!'", interactive_prompt: "[숨겨진 쌍둥이를 찾는다]" }
+                ],
+                type: 'mcq',
+                questionText: "2. 다음 소수와 크기가 같은 소수는 무엇인가요?\n\n0.2\n\n① 0.02   ② 0.002   ③ 0.12   ④ 0.20   ⑤ 0.22",
+                answer: "4"
+            },
+            {
+                story_scenes: [
+                    { story: "'큰 길' 문에는 0.84, '작은 길' 문에는 0.81이 새겨져 있었다. '자, 어느 문으로 가야 율리를 만날 수 있을까? 더 큰 수가 있는 문일까?'", interactive_prompt: "[두 문의 숫자를 비교한다]" }
+                ],
+                type: 'comparison',
+                questionText: "4. 두 수의 크기를 비교하여 ○ 안에 ＞, ＝, ＜를 알맞게 써넣으세요.\n\n0.84 ○ 0.81",
+                answer: ">"
+            },
+            {
+                story_scenes: [
+                    { story: "이번에는 '안 보이는 길'과 '숨겨진 길'이라는 표식이 나타나며 두 숫자를 보여준다. 0.05와 0.050. '이건 함정 문제 같은데... 과연 너희 햇반이 풀 수 있을까?'", interactive_prompt: "[신중하게 비교한다]" }
+                ],
+                type: 'comparison',
+                questionText: "4. 두 수의 크기를 비교하여 ○ 안에 ＞, ＝, ＜를 알맞게 써넣으세요.\n\n0.05 ○ 0.050",
+                answer: "="
+            },
+            {
+                story_scenes: [
+                    { story: "벽에 세 개의 비교식이 나타났다. '이 중에 엉터리 비교가 하나 섞여있다! 엉터리를 찾아내지 못하면, 너희는 평생 엉터리 수학만 하게 될 것이다! 으하하!'", interactive_prompt: "[엉터리 비교식을 찾아낸다]" }
+                ],
+                type: 'ox',
+                questionText: "5. 두 수의 크기를 잘못 비교한 것에 X표 하세요.\n\n(1) 0.234 < 0.261\n(2) 2.59 > 2.9\n(3) 1.641 < 3.142",
+                labels: ["(1)", "(2)", "(3)"],
+                answer: ["", "x", ""]
+            },
+            {
+                story_scenes: [
+                    { story: "책상 위 수학책, 국어책, 사회책이 날아와 우리 앞에 멈춰 섰다. 각 책에는 소수가 적혀 있었다. '가장 무거운... 아니, 가장 큰 수를 가진 책부터 순서대로 놓아야만 마지막 힌트를 얻을 수 있다!'", interactive_prompt: "[책들의 순서를 맞춘다]" }
+                ],
+                type: 'fill-in-the-blank',
+                questionText: "6. 가장 큰 수부터 차례로 써 보세요.\n(쉼표로 구분하여 입력)\n\n9.325       8.33       9.321",
+                answer: "9.325,9.321,8.33"
+            },
+            {
+                story_scenes: [
+                    { story: "바닥에서 알록달록한 보석 다섯 개가 솟아올랐다. '가장 작은 가치를 지닌 보석이 바로 너희 회장과 마스코트가 갇힌 방의 열쇠다! 가장 반짝이는 보석이 아닐 수도 있으니 조심해라!'", interactive_prompt: "[가장 작은 보석을 찾는다]" }
+                ],
+                type: 'mcq',
+                questionText: "7. 다음 중 가장 작은 수는 무엇인가요?\n\n① 0.05\n② 0.041\n③ 0.1\n④ 0.141\n⑤ 1.012",
+                answer: "2"
+            },
+            {
+                story_scenes: [
+                    { story: "모든 시험을 통과하자, 수학의 정령이 마침내 모습을 드러냈다! 생각보다 귀여운 숫자 모양의 요정이었다. '크흑... 너희 햇반, 정말 대단하구나. 나의 모든 문제를 풀다니...!'", interactive_prompt: "[우쭐해진다]" },
+                    { story: "'좋다, 약속대로 너희 회장을 돌려주겠다. 하지만 그 전에, 너희가 배운 지식을 현실 세계에서도 쓸 수 있는지 마지막으로 확인해봐야겠다! 이것까지 맞히면 너희 마스코트도 돌려주지!'", interactive_prompt: "[마지막 문제, 얼마든지!]" }
+                ],
+                type: 'essay',
+                questionText: "9. 우리 반 친구들이 키를 재고 있습니다. 은정이는 153 cm, 민철이는 150 cm, 세희는 1.54 m입니다.\n\n우리 회장님보다 키가 클지도 모르는, 키가 가장 큰 친구는 누구일까요? (이름만 적어주세요)",
+                answer: "세희"
+            }
+        ];
+        
+        const storyEl = document.getElementById('story-text');
+        const questionWrapperEl = document.getElementById('question-wrapper');
+        const questionTextEl = document.getElementById('question-text');
+        const inputAreaEl = document.getElementById('input-area');
+        const navigationAreaEl = document.getElementById('navigation-area');
+        const livesContainerEl = document.getElementById('lives-container');
+        const gameOverModal = document.getElementById('game-over-modal');
+        const gameClearModal = document.getElementById('game-clear-modal');
+
+        function normalizeAnswer(str) {
+            if (typeof str !== 'string') return '';
+            return str.replace(/[^0-9a-zA-Z가-힣]/g, '').toLowerCase();
+        }
+        
+        function normalizeLenientAnswer(str) {
+            if (typeof str !== 'string') return '';
+            return str.replace(/[,\s.]/g, '').toLowerCase();
+        }
+
+        function renderLives() {
+            livesContainerEl.innerHTML = '❤️'.repeat(lives) + '♡'.repeat(totalLives - lives);
+        }
+
+        function generateInputFields(question) {
+            inputAreaEl.innerHTML = '';
+            
+            switch(question.type) {
+                case 'mcq':
+                case 'mcq-char':
+                    inputAreaEl.innerHTML = `<input type="text" class="answer-input" id="answer-input-0" placeholder="번호 또는 기호를 입력하세요">`;
+                    break;
+                case 'fill-in-the-blank':
+                case 'essay':
+                case 'comparison':
+                     inputAreaEl.innerHTML = `<input type="text" class="answer-input" id="answer-input-0" placeholder="정답을 입력하세요">`;
+                    break;
+                case 'choice':
+                    const optionsHtml = question.options.map(opt => `<button class="choice-btn">${opt}</button>`).join(' ');
+                    inputAreaEl.innerHTML = `<div class="choice-container">${optionsHtml}</div>`;
+                    document.querySelectorAll('.choice-btn').forEach(btn => {
+                        btn.onclick = () => checkAnswer(btn.textContent);
+                    });
+                    break;
+                case 'connection':
+                    question.labels.forEach((label, index) => {
+                        const div = document.createElement('div');
+                        div.className = 'input-group';
+                        div.innerHTML = `<label for="answer-input-${index}">${label} →</label><input type="text" class="answer-input" id="answer-input-${index}" placeholder="알맞은 읽기를 쓰세요">`;
+                        inputAreaEl.appendChild(div);
+                    });
+                    break;
+                case 'ox':
+                     question.labels.forEach((label, index) => {
+                        const div = document.createElement('div');
+                        div.className = 'input-group';
+                        div.innerHTML = `<label for="answer-input-${index}">${label}</label><input type="text" class="answer-input" id="answer-input-${index}" placeholder="O 또는 X 입력">`;
+                        inputAreaEl.appendChild(div);
+                    });
+                    break;
+                case 'multi-select':
+                    inputAreaEl.innerHTML = `<input type="text" class="answer-input" id="answer-input-0" placeholder="정답 번호를 모두 고르세요 (예: 2,4)">`;
+                    break;
+            }
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestionIndex];
+            storyEl.style.display = 'none';
+            questionWrapperEl.style.display = 'block';
+            questionTextEl.innerHTML = question.questionText;
+
+            generateInputFields(question);
+
+            navigationAreaEl.innerHTML = '';
+            if (question.type !== 'choice') {
+                const submitBtn = document.createElement('button');
+                submitBtn.id = 'submit-btn';
+                submitBtn.textContent = '확인';
+                submitBtn.onclick = () => checkAnswer();
+                navigationAreaEl.appendChild(submitBtn);
+                
+                inputAreaEl.querySelectorAll('.answer-input').forEach(input => {
+                    input.onkeydown = (event) => {
+                        if (event.key === 'Enter') {
+                            event.preventDefault();
+                            submitBtn.click();
+                        }
+                    };
+                });
+                const firstInput = inputAreaEl.querySelector('.answer-input');
+                if(firstInput) firstInput.focus();
+            }
+        }
+        
+        function showStory() {
+            const question = questions[currentQuestionIndex];
+            if (!question) {
+                gameClearModal.style.display = 'flex';
+                return;
+            }
+
+            if (question.story_scenes && currentSceneIndex < question.story_scenes.length) {
+                const scene = question.story_scenes[currentSceneIndex];
+                
+                storyEl.style.display = 'block';
+                questionWrapperEl.style.display = 'none';
+                inputAreaEl.innerHTML = '';
+
+                storyEl.textContent = scene.story;
+
+                const interactiveLink = document.createElement('a');
+                interactiveLink.className = 'interactive-link';
+                interactiveLink.textContent = scene.interactive_prompt;
+                interactiveLink.onclick = () => {
+                    currentSceneIndex++;
+                    showStory();
+                };
+
+                navigationAreaEl.innerHTML = '';
+                navigationAreaEl.appendChild(interactiveLink);
+            } else {
+                showQuestion();
+            }
+        }
+
+        function checkAnswer(choiceValue = null) {
+            const question = questions[currentQuestionIndex];
+            let userAnswers = [];
+            let isCorrect = false;
+
+            if (choiceValue) {
+                userAnswers.push(choiceValue);
+            } else {
+                const inputs = document.querySelectorAll('.answer-input');
+                inputs.forEach(input => userAnswers.push(input.value));
+            }
+
+            const correctAnswer = Array.isArray(question.answer) ? question.answer : [question.answer];
+            
+            switch (question.type) {
+                case 'essay':
+                    isCorrect = normalizeLenientAnswer(userAnswers[0]).includes(normalizeLenientAnswer(correctAnswer[0])) && userAnswers[0].trim() !== '';
+                    break;
+                case 'multi-select':
+                    const sortedUser = normalizeAnswer(userAnswers[0]).split('').sort().join('');
+                    const sortedCorrect = correctAnswer.join('').split('').sort().join('');
+                    isCorrect = sortedUser === sortedCorrect;
+                    break;
+                case 'ox':
+                    let isOxCorrect = true;
+                    let hasInput = false;
+                    for (let i = 0; i < correctAnswer.length; i++) {
+                        const userAnswerNorm = normalizeAnswer(userAnswers[i]);
+                        const correctAnswNorm = normalizeAnswer(correctAnswer[i]);
+                        if (userAnswerNorm && userAnswerNorm !== correctAnswNorm) {
+                            isOxCorrect = false;
+                            break;
+                        }
+                        if (userAnswerNorm) {
+                            hasInput = true;
+                        }
+                    }
+                    isCorrect = isOxCorrect && hasInput; 
+                    break;
+                case 'connection':
+                    isCorrect = userAnswers.every((ans, i) => normalizeAnswer(ans) === normalizeAnswer(correctAnswer[i]));
+                    break;
+                default:
+                    isCorrect = normalizeLenientAnswer(userAnswers[0]) === normalizeLenientAnswer(correctAnswer[0]);
+                    break;
+            }
+
+            if (isCorrect) {
+                handleCorrectAnswer();
+            } else {
+                handleIncorrectAnswer();
+            }
+        }
+        
+        function handleCorrectAnswer() {
+            currentQuestionIndex++;
+            currentSceneIndex = 0;
+            if (currentQuestionIndex >= questions.length) {
+                setTimeout(() => {
+                    gameClearModal.style.display = 'flex';
+                }, 500);
+            } else {
+                showStory();
+            }
+        }
+
+        function handleIncorrectAnswer() {
+            lives--;
+            renderLives();
+            livesContainerEl.classList.add('shake');
+            setTimeout(() => livesContainerEl.classList.remove('shake'), 500);
+            
+            if (lives <= 0) {
+                gameOverModal.style.display = 'flex';
+            } else {
+                const inputs = document.querySelectorAll('.answer-input');
+                inputs.forEach(input => {
+                    input.style.boxShadow = '0 0 10px var(--incorrect-glow)';
+                    setTimeout(() => {
+                        input.style.boxShadow = '';
+                    }, 1000);
+                });
+            }
+        }
+
+        function startGame() {
+            currentQuestionIndex = 0;
+            currentSceneIndex = 0;
+            lives = totalLives;
+            renderLives();
+            showStory();
+        }
+
+        document.addEventListener('DOMContentLoaded', startGame);
+    </script>
+</body>
+</html>
